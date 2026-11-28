@@ -30,6 +30,12 @@ Check(!IncidentRules.CanCreateAssisted("Autoridad") && !IncidentRules.CanCreateA
 Check(IncidentRules.CanManageAdministration("Administrador"), "Administrador gestiona cuentas y catálogos.");
 Check(!IncidentRules.CanManageAdministration("Jefatura"), "Otros roles no gestionan administración.");
 
+// Referencia de ubicación: opcional, se recorta, vacío equivale a ausente y máximo 200 caracteres.
+Check(IncidentRules.NormalizeReference("  junto a la puerta norte  ") == "junto a la puerta norte", "La referencia debe recortarse y conservar su texto.");
+Check(IncidentRules.NormalizeReference("   ") is null && IncidentRules.NormalizeReference(null) is null, "Una referencia vacía debe equivaler a ausente.");
+Check(IncidentRules.NormalizeReference(new string('a', 200))!.Length == 200, "Una referencia de 200 caracteres debe aceptarse.");
+Rejects(() => IncidentRules.NormalizeReference(new string('a', 201)), "Una referencia de 201 caracteres debe rechazarse.");
+
 // ==========================================
 // 2. Transiciones y Validaciones de Modificación
 // ==========================================

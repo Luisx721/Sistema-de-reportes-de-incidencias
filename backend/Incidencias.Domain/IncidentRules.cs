@@ -116,6 +116,16 @@ public static class IncidentRules
         return value;
     }
 
+    /// <summary>Valida la referencia opcional de ubicación: vacío equivale a sin referencia y se limita a 
+    /// 200 caracteres, igual que incidencias.i_referencia.</summary>
+    public static string? NormalizeReference(string? reference)
+    {
+        if (string.IsNullOrWhiteSpace(reference)) return null;
+        var value = reference.Trim();
+        if (value.Length > 200) throw new ArgumentException("La referencia de ubicación supera los 200 caracteres.");
+        return value;
+    }
+
     /// <summary>Indica si el perfil es institucional, con acceso al sistema interno.</summary>
     public static bool IsInternalProfile(string role) => InternalProfiles.Contains(role);
     

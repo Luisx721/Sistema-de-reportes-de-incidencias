@@ -31,7 +31,7 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
 
     private const string SelectIncident =
         @"SELECT i.i_codigo_seguimiento, c.c_nombre, u.e_nombre || ' - ' || ub.ub_nombre, i.i_descripcion,
-                 i.i_estado_actual, i.i_fecha_creacion, NULL::text, i.i_prioridad, a.a_nombre,
+                 i.i_estado_actual, i.i_fecha_creacion, i.i_referencia, i.i_prioridad, a.a_nombre,
                  COALESCE(v.version, 1), ra.a_nombre, i.id_incidencia, i.i_urgencia, i.i_fecha_cierre,
                  i.i_reportante_nombre, i.i_reportante_vinculo
           FROM incidencias i
@@ -169,6 +169,7 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
         var urgency = IncidentRules.NormalizeUrgency(q.Urgency) ?? "Media";
         var reporterName = IncidentRules.NormalizeReporterName(q.ReporterName);
         var reporterLink = IncidentRules.NormalizeReporterLink(q.ReporterLink);
+        var reference = IncidentRules.NormalizeReference(q.Reference);
 
         await using var db = await Open(ct);
         await using var cmd = new NpgsqlCommand(
@@ -209,12 +210,12 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
             modality = "Comunitario";
             reporterUserId = null;
             requesterAreaId = catArea;
-        }
+        }   
 
         await using var tx = await db.BeginTransactionAsync(ct);
         await using var f = new NpgsqlCommand(
             @"SELECT o_id_incidencia, o_codigo, o_es_duplicado
-              FROM fn_registrar_incidencia(@user, @cat, @loc, @area, @nombre, @vinculo, @desc, @urgencia, @modalidad)",
+              FROM fn_registrar_incidencia(@user, @cat, @loc, @area, @nombre, @vinculo, @desc, @urgencia, @modalidad, @referencia)",
             db, tx);
 
         f.Parameters.Add("user", NpgsqlDbType.Integer).Value = (object?)reporterUserId ?? DBNull.Value;
@@ -226,6 +227,7 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
         f.Parameters.AddWithValue("desc", description);
         f.Parameters.AddWithValue("urgencia", urgency);
         f.Parameters.AddWithValue("modalidad", modality);
+        f.Parameters.Add("referencia", NpgsqlDbType.Varchar).Value = (object?)reference ?? DBNull.Value;
 
         await using var resRd = await f.ExecuteReaderAsync(ct);
         if (!await resRd.ReadAsync(ct))
@@ -301,7 +303,7 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
                 i_descripcion,
                 i_estado_actual,
                 i_fecha_creacion,
-                NULL::text,
+                i_referencia,
                 i_prioridad,
                 area_responsable,
                 version,

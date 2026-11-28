@@ -192,7 +192,9 @@ Write-Host "   Correcto: incidencia $code, seguimiento sin datos personales, lis
 # --- Paso 3: Comprueba que un duplicado no devuelva token ni datos privados, y valida el listado público resumido
 Write-Host '3. Comprueba la respuesta de duplicado y el resumen público.'
 # Mismo registro que el paso 2, con el caso anterior aún abierto: debe volver como duplicado.
-$dup = Invoke-ApiRequest -Method 'POST' -Path '/api/incidencias' -Body $newReport
+$dupBody = $newReport.Clone()
+$dupBody.reference = 'Referencia distinta del duplicado'
+$dup = Invoke-ApiRequest -Method 'POST' -Path '/api/incidencias' -Body $dupBody
 # La API responde 201 también en duplicados, aunque no se crea ningún registro nuevo.
 Assert-Condition ($dup.Status -eq 201) "El duplicado devolvió HTTP $($dup.Status)."
 Assert-Condition ($dup.Data.isDuplicate -eq $true) 'El segundo registro con la misma categoría y ubicación debe marcarse como duplicado.'
@@ -256,6 +258,7 @@ $filtered = Invoke-ApiRequest -Method 'GET' -Path $filterPath -Token $token
 Assert-Condition ($filtered.Status -eq 200) "El listado con filtros de fecha devolvió HTTP $($filtered.Status)."
 $filteredIncident = @($filtered.Data | Where-Object { $_.code -eq $code })
 Assert-Condition ($filteredIncident.Count -eq 1) 'El filtro por categoría, ubicación y fecha no incluyó el reporte recién registrado.'
+Assert-Condition ($filteredIncident[0].reference -eq $newReport.reference) 'El listado autorizado no devolvió la referencia registrada.'
 $reversedPath = '/api/incidencias?from={0}&to={1}' -f $incidentDateValue.AddDays(1).ToString('yyyy-MM-dd'), $incidentDate
 $reversed = Invoke-ApiRequest -Method 'GET' -Path $reversedPath -Token $token
 Assert-Condition ($reversed.Status -eq 400) "El rango de fechas invertido debe responder 400; obtuvo $($reversed.Status)."
@@ -264,6 +267,7 @@ Assert-Condition ($reversed.Status -eq 400) "El rango de fechas invertido debe r
 Write-Host '6. Comprueba expediente, historial, cambio de estado, observación pública (RF-10) y conflicto de versión.'
 $detail = Invoke-ApiRequest -Method 'GET' -Path "/api/incidencias/$code" -Token $token
 Assert-Condition ($detail.Status -eq 200) "El expediente autorizado devolvió HTTP $($detail.Status)."
+Assert-Condition ($detail.Data.reference -eq $newReport.reference) 'El expediente autorizado no devolvió exactamente la referencia original registrada.'
 $initialEvents = @($detail.Data.history | Where-Object { $_.state -eq 'Recibido' })
 Assert-Condition (@($detail.Data.history).Count -eq 1 -and $initialEvents.Count -eq 1) 'El historial inicial debe contener un único evento Recibido.'
 $changeBody = @{

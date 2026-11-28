@@ -61,6 +61,7 @@ CREATE TABLE incidencias (
     i_reportante_vinculo  VARCHAR(50)
                           CHECK (i_reportante_vinculo IN
                             ('Estudiante','Docente','Personal Administrativo','Ordenanza','Jefatura')),
+    i_referencia          VARCHAR(200),
     i_descripcion         TEXT         NOT NULL CHECK (LENGTH(i_descripcion) >= 20),
     i_urgencia            VARCHAR(10)  CHECK (i_urgencia IN ('Baja','Media','Alta')),
     i_prioridad           VARCHAR(10)  CHECK (i_prioridad IN ('Baja','Media','Alta')),

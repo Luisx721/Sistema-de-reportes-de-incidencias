@@ -16,7 +16,7 @@
           id="tracking-code"
           name="code"
           [(ngModel)]="searchQuery"
-          placeholder="Ej. UESDEMO0001"
+          placeholder="Ej. UES-2026-0001"
           autocomplete="off"
           maxlength="40"
           required
@@ -40,11 +40,7 @@
         </button>
       </div>
       <p id="lookup-hint" class="field-note">
-        Para explorar la demostración puedes usar
-        <button type="button" class="inline-button" id="example-code" (click)="useExampleCode()">
-          UESDEMO0001
-        </button>
-        .
+        Ingresa el código de seguimiento asignado al registrar tu reporte.
       </p>
     </div>
   </form>
@@ -64,7 +60,7 @@
       <div class="detail-header">
         <div>
           <p class="eyebrow">
-            {{ report.sample ? 'REPORTE DE EJEMPLO' : 'REPORTE LOCAL DE DEMOSTRACIÓN' }}
+            {{ report.sample ? 'REPORTE DE EJEMPLO' : 'REPORTE DE INCIDENCIA' }}
           </p>
           <h2 class="detail-code">{{ report.code }}</h2>
         </div>

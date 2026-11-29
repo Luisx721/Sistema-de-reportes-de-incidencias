@@ -353,7 +353,7 @@ export class AdminComponent implements OnInit {
     try {
       this.adminService.restoreDefaults();
       this.showModalRestore = false;
-      this.toastService.show('Datos restaurados satisfactoriamente a los valores de ejemplo.');
+      this.toastService.show('Datos restaurados satisfactoriamente a la configuración inicial.');
     } catch (error) {
       this.toastService.show(
         error instanceof Error ? error.message : 'No se pudo guardar el cambio',

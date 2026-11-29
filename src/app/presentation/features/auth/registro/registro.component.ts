@@ -48,7 +48,7 @@ export class RegistroComponent {
             : '',
         universityRole: !this.universityRole ? 'Selecciona tu vínculo con la universidad.' : '',
         password:
-          this.password.length < 8 ? 'Usa al menos 8 caracteres para esta demostración.' : '',
+          this.password.length < 8 ? 'Usa al menos 8 caracteres.' : '',
         confirmPassword:
           this.confirmPassword !== this.password || !this.confirmPassword
             ? 'Las contraseñas deben coincidir.'
@@ -69,7 +69,7 @@ export class RegistroComponent {
         this.router.navigate(['/']);
       } catch (error) {
         this.authStatus =
-          error instanceof Error ? error.message : 'No se pudo guardar la cuenta local';
+          error instanceof Error ? error.message : 'No se pudo crear la cuenta.';
       }
     } finally {
       this.changeDetector.markForCheck();

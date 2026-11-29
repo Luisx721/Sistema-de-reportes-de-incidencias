@@ -16,6 +16,7 @@ import { IncidentReport, CampusLocation } from '../../../domain/models/incident.
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
 import * as L from 'leaflet';
 
+//RF-09, RF-15: Listado público de incidencias con filtros por categoría/estado y vista de mapa de referencia sin exponer datos personales
 @Component({
   selector: 'app-incidencias',
   standalone: true,

@@ -4,6 +4,8 @@ import { jsPDF } from 'jspdf';
 // Servicio para exportar reportes a PDF (individual) y CSV (listado). 
 @Injectable({ providedIn: 'root' })
 export class DocumentService {
+  //RF-20 (D-06): Genera el comprobante PDF tamaño carta con código, fecha, área solicitante, ubicación, descripción, 
+  // última observación y espacios para firma y sello
   // Comprobante local sin atribuir firma ni validez institucional
   pdf(report: IncidentReport): void {
     const pdf = new jsPDF({ format: 'letter' });
@@ -41,6 +43,7 @@ export class DocumentService {
       line(text);
     pdf.save(report.code + '.pdf');
   }
+  //RF-24 (D-05): Genera el archivo CSV consolidado con el resumen de incidencias filtradas por rango de fechas
   // Neutralizar formulas antes de exportar contenido escrito por usuarios
   csv(reports: IncidentReport[]): void {
     const cell = (value: string) =>

@@ -17,6 +17,9 @@ export interface HistoryEntry {
   note: string;
   actorId?: number;
 }
+
+// RF-04, RF-06, RF-07, RF-17, RF-19
+// Diferencia la urgencia percibida (informativa) de la prioridad oficial y protege los datos opcionales del reportante.
 // Reporte de incidencia (modelo principal)
 export interface IncidentReport {
   code: string;

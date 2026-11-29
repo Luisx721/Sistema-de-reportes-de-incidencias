@@ -37,6 +37,8 @@ export interface PublicStatusDto {
   closed?: string | null;
 }
 
+//RF-06, RF-09, RF-10, RF-14: Transforma los DTO de la API al modelo del dominio separando datos 
+// públicos anónimos de los datos privados del expediente
 export interface PublicIncidentSummaryDto {
   code: string;
   category: string;

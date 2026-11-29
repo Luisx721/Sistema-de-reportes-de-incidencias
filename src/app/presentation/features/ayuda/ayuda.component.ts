@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../application/services/admin.service';
 import { DataService } from '../../../application/services/data.service';
 
+//RF-01: Guía de orientación pública accesible sin iniciar sesión con pasos para reportar y estados del sistema
 @Component({
   selector: 'app-ayuda',
   standalone: true,

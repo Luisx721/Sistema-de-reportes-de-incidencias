@@ -16,6 +16,8 @@ import {
 } from './api-mappers';
 
 @Injectable({ providedIn: 'root' })
+//RF-02, RF-03, RF-09, RF-13, RF-17, RF-21, RF-22, RF-23, RF-24: Cliente HTTP que conecta el frontend Angular con los endpoints 
+// REST de la API (.NET / PostgreSQL)
 export class ApiClient {
   private http = inject(HttpClient);
   private config = inject(API_CONFIG);
@@ -53,6 +55,7 @@ export class ApiClient {
     );
   }
 
+  //RF-03: Carga opcional de 1 a 3 evidencias fotográficas en formato JPG o PNG de hasta 5 MB (5 MiB) cada una
   uploadPhoto(
     code: string,
     file: File | Blob,

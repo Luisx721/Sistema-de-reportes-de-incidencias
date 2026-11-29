@@ -73,6 +73,8 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     return !!this.from && !!this.to && this.from > this.to;
   }
 
+  //RF-11, RF-13, RF-15, RF-19: Filtra la bandeja por área o criterios combinados 
+  //(categoría, ubicación, estado y búsqueda) y ordena los casos por prioridad técnica oficial
   get filtered(): IncidentReport[] {
     if (this.dateError) return [];
     const source = this.data.demoMode ? visibleReports(this.auth.user(), this.reports) : this.reports;
@@ -222,6 +224,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     this.filterTimer = setTimeout(() => void this.reload(), 250);
   }
 
+  //RF-14: Abre el expediente completo con descripción, prioridad oficial, datos opcionales del reportante, fotografías e historial
   async open(report: IncidentReport): Promise<void> {
     this.releasePhotos();
     this.message = '';
@@ -273,6 +276,8 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     this.photos = [];
   }
 
+  //RF-17, RF-18, RF-19 (D-01, D-03) | RN-01, RN-02, RN-03: Guarda cambios de estado y prioridad técnica validando permisos operativos 
+  //y observación obligatoria de al menos 10 caracteres.
   async save(): Promise<void> {
     try {
       if (!this.selected || this.busy) return;
@@ -333,6 +338,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     }
   }
 
+  //RF-20, RF-21, RF-24 (D-05, D-06): Genera estadísticas por rango de fechas, exportación CSV consolidada y comprobante PDF imprimible
   async export(): Promise<void> {
     if (!this.canSeeReports || this.dateError) return;
     if (this.data.demoMode) {

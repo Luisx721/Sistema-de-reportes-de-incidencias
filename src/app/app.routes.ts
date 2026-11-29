@@ -1,6 +1,8 @@
 import { accessGuard } from './application/guards/access.guard';
 import { Routes } from '@angular/router';
 
+//RF-01, RF-02, RF-09, RF-12: Define rutas públicas sin autenticación (/reporte, /seguimiento, /incidencias, /ayuda) 
+//y rutas protegidas por perfil (/panel, /admin)
 export const routes: Routes = [
   {
     path: '',

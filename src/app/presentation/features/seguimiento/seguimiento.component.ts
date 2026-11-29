@@ -6,6 +6,8 @@ import { DataService } from '../../../application/services/data.service';
 import { IncidentReport } from '../../../domain/models/incident.model';
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
 
+//RF-09, RF-10: Consulta pública por código sin autenticación que muestra estado actual e 
+// historial cronológico omitiendo datos personales del reportante y del personal
 @Component({
   selector: 'app-seguimiento',
   standalone: true,

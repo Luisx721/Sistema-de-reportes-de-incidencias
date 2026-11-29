@@ -39,6 +39,7 @@ export class AuthService {
       return null;
     }
   }
+  //RF-12, RF-22: Valida credenciales y verifica que la cuenta esté activa (bloquea cuentas desactivadas sin borrar su historial)
   // Validacion local para pruebas sin autenticacion de servidor
   async login(username: string, password: string): Promise<boolean> {
         // Modo API: la API valida y devuelve un token; 401 significa datos incorrectos

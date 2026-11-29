@@ -158,6 +158,7 @@ export class DataService {
     ],
   ];
 
+  //RF-09, RF-10: Recupera el reporte y su historial cronológico para consulta por código de seguimiento.
   // Consulta pública de un reporte por código; devuelve undefined si no existe
   async getReport(code: string): Promise<IncidentReport | undefined> {
     if (!this.config.demoMode) {
@@ -207,6 +208,8 @@ export class DataService {
     return fromIncidentDto(await this.api.getIncident(code));
   }
 
+  //RF-02, RF-03, RF-04, RF-05, RF-07 : Registra la incidencia en estado inicial 'Recibido', 
+  //genera un código único de seguimiento (≥ 8 caracteres) y crea la entrada inicial del historial.
   // Valida y guarda un reporte nuevo; devuelve su código o llave
   async saveReport(report: IncidentReport): Promise<IDBValidKey> {
     // Validaciones: descripción, fotos (máx. 3, png/jpeg, 5 MB) y catálogos activos
@@ -288,6 +291,8 @@ return created.code;
     return failedNames;
   }
 
+  //RF-17, RF-18, RF-19: Actualiza estado y prioridad oficial exigiendo observación técnica ≥ 10 caracteres 
+  //y anexando el evento al historial sin sobrescribir registros previos.
   // La transaccion vuelve a leer el expediente para evitar sobrescribir cambios concurrentes
   async updateReport(code: string, state: string, note: string, priority: string, version?: number): Promise<IncidentReport | void> {
     if (!this.config.demoMode) {

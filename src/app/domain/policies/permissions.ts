@@ -1,5 +1,7 @@
 import { IncidentReport, SessionUser } from '../models/incident.model';
 
+//RF-12, RF-13, RF-17, RF-19 (D-01): Restringe la edición de estado y prioridad técnica a Mantenimiento y Desarrollo Físico, 
+//bloqueando casos en estado final.
 // Indica si la persona puede atender el reporte
 export function canEditReport(user: SessionUser | null, report: IncidentReport): boolean {
   // Sin sesión, o con el reporte ya cerrado, no se puede editar
@@ -21,12 +23,15 @@ export function canUploadIncidentPhotos(user: SessionUser | null, report: Incide
   return canEditReport(user, report);
 }
 
+//RF-05 (D-02): Habilita el registro asistido con área solicitante únicamente para Jefatura y Ordenanza con cuenta activa
 // Indica si la persona puede registrar en modalidad asistida por su área
 export function canRegisterAssisted(user: SessionUser | null): boolean {
   if (!user) return false;
   return ['Jefatura', 'Ordenanza'].includes(user.profile);
 }
 
+//RF-17 (D-03): Define las transiciones válidas del ciclo de cinco estados operativos 
+//y trata Resuelto y Rechazado/Cerrado como cierres definitivos.
 // Estados a los que se puede pasar desde el estado actual
 export function allowedTransitions(state: string): string[] {
   const transitions: Record<string, string[]> = {
@@ -38,6 +43,8 @@ export function allowedTransitions(state: string): string[] {
   return transitions[state] || [];
 }
 
+//RF-11, RF-13 (D-01, D-02): Filtra los reportes visibles según el perfil 
+// (por área para Jefatura/Ordenanza, bandeja global para unidades operativas y Autoridad).
 // Devuelve los reportes que cada perfil puede ver
 export function visibleReports(
   user: SessionUser | null,

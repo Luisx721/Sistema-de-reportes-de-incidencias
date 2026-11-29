@@ -1,6 +1,8 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+
+// RF-12: Protege las rutas internas (/panel, /admin) verificando sesión activa y permisos del perfil antes de permitir el acceso
 // Guard de acceso: decide si la persona puede entrar a una ruta
 export const accessGuard: CanActivateFn = async (route) => {
   const auth = inject(AuthService);

@@ -97,6 +97,8 @@ export class AdminService {
     this.areasSignal.set(areas);
     this.buildingsSignal.set(buildings);
   }
+  
+  //RF-22: Crea, edita, desactiva y reactiva cuentas institucionales asignando rol y área sin eliminar antecedentes históricos
  // Crea o edita una cuenta
   async saveAccount(data: {
     id?: number;
@@ -156,6 +158,8 @@ export class AdminService {
     writeLocal('ues-accounts', list);
     this.accountsSignal.set(list);
   }
+
+  //RF-22: Crea, edita, desactiva y reactiva cuentas institucionales asignando rol y área sin eliminar antecedentes históricos
  // Desactiva o reactiva una cuenta
   async setAccountActive(id: number, active: boolean): Promise<void> {
     if (!this.config.demoMode) {
@@ -167,6 +171,9 @@ export class AdminService {
     writeLocal('ues-accounts', list);
     this.accountsSignal.set(list);
   }
+
+  //RF-23: Mantenimiento dinámico de catálogos de categorías y ubicaciones
+  //oculta elementos desactivados en nuevos formularios conservándolos en expedientes previos
  // Crea o edita una categoria o una ubicacion
   async saveCatalogItem(
     type: 'categories' | 'locations',
@@ -216,6 +223,9 @@ export class AdminService {
     writeLocal('ues-' + type, list);
     targetSignal.set(list);
   }
+
+  //RF-23: Mantenimiento dinámico de catálogos de categorías y ubicaciones
+  //oculta elementos desactivados en nuevos formularios conservándolos en expedientes previos
  // Desactiva o reactiva una categoria o ubicacion
   async setCatalogItemActive(type: 'categories' | 'locations', id: number, active: boolean): Promise<void> {
     if (!this.config.demoMode) {

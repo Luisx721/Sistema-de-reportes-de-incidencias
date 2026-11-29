@@ -7,6 +7,7 @@ import { ToastService } from '../../../application/services/toast.service';
 import { IncidentReport } from '../../../domain/models/incident.model';
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
 
+//RF-07, RF-20: Muestra el código único de seguimiento generado tras el envío y habilita la descarga inmediata del comprobante PDF
 @Component({
   selector: 'app-confirmacion',
   standalone: true,

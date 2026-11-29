@@ -101,6 +101,7 @@ export class ReporteComponent implements OnDestroy, OnInit {
     }
   }
 
+  //RF-03: Carga opcional de 1 a 3 evidencias fotográficas en formato JPG o PNG de hasta 5 MB (5 MiB) cada una
   private handleFiles(fileList: FileList): void {
     const incoming = Array.from(fileList);
     const errors: string[] = [];
@@ -186,6 +187,8 @@ export class ReporteComponent implements OnDestroy, OnInit {
     }
   }
 
+  //RF-02: Registro directo sin cuenta exigiendo categoría, ubicación y descripción de al menos 20 caracteres
+  //conserva los datos válidos ante errores de validación
   async submitReport(): Promise<void> {
     try {
       if (this.isSubmitting) return;

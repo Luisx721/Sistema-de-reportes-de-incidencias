@@ -6,6 +6,8 @@ import { AdminCatalogItem, AdminService } from '../../../application/services/ad
 import { ToastService } from '../../../application/services/toast.service';
 import { Account } from '../../../domain/models/incident.model';
 
+//RF-22, RF-23: Panel administrativo para gestión de cuentas/perfiles, 
+//mantenimiento de catálogos operativos y respaldo/restauración de datos
 @Component({
   selector: 'app-admin',
   standalone: true,

@@ -17,7 +17,7 @@ Al crear un volumen nuevo, PostgreSQL ejecuta los archivos de `ProyectoBD/sql-in
 3. `005_dev_catalogs.sql` carga los catálogos opcionales de desarrollo.
 4. `006_views.sql` crea `VW_Listado_incidencias`, que utiliza el panel.
 5. `007_schema_alignment.sql`, `008_codigo_seguimiento.sql` y `009_control_respaldo.sql` completan los ajustes del esquema, del código de seguimiento y del control de respaldo.
-
+6. `010_referencia_ubicacion.sql` incorpora la columna `i_referencia` de tipo `VARCHAR(200)` en la tabla `incidencias`, actualiza la función `fn_registrar_incidencia` y modifica la vista `VW_Listado_incidencias` para incluir la referencia de ubicación. Esta migración debe aplicarse después de `009_control_respaldo.sql` para garantizar la compatibilidad del esquema con la API.
 Si la base ya existe, comprobá cuáles de estos cambios tiene aplicados antes de ejecutar los pendientes.
 
 ## Compilar e iniciar la API

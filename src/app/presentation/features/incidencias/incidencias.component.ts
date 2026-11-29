@@ -34,7 +34,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
   mapError = '';
   get listingNotice(): string {
     return this.dataService.demoMode
-      ? 'Explora ejemplos y reportes guardados en este navegador. Esta vista no representa información real de la universidad.'
+      ? 'Explora los reportes guardados en este navegador. Esta vista no representa información real de la universidad.'
       : 'Consulta las incidencias recientes reportadas en el campus. Por privacidad, no se muestran descripciones ni datos personales.';
   }
   dataService = inject(DataService);

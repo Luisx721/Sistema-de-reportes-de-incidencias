@@ -87,7 +87,7 @@
   <div class="results-meta">
     <p id="result-count" role="status">
       {{ filteredReports.length }} incidencia{{ filteredReports.length === 1 ? '' : 's' }} ·
-      {{ dataService.demoMode ? 'datos de demostración' : 'reportes públicos del campus' }}
+      {{ dataService.demoMode ? 'reportes guardados en este navegador' : 'reportes públicos del campus' }}
     </p>
     <button class="text-button" id="clear-filters" type="button" (click)="clearFilters()">
       Limpiar filtros
@@ -127,9 +127,6 @@
               <p>
                 <span>{{ r.code }}</span>
                 <span>{{ dataService.formatDate(r.created) }}</span>
-                @if (r.sample) {
-                  <span>Ejemplo</span>
-                }
               </p>
             </div>
             <app-badge [state]="r.state" />

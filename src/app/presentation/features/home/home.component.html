@@ -265,9 +265,6 @@
               <p>
                 <span>{{ r.code }}</span>
                 <span>{{ dataService.formatDate(r.created) }}</span>
-                @if (r.sample) {
-                  <span>Ejemplo</span>
-                }
               </p>
             </div>
             <app-badge [state]="r.state" />

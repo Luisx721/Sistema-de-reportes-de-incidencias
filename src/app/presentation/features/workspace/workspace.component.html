@@ -10,9 +10,8 @@
     </button>
   </header>
   <p class="notice">
-    @if (data.demoMode) { Entorno de demostración. Los cambios se conservan en este navegador. }
+    @if (data.demoMode) { Los cambios se conservan en este navegador. }
     @else { Conectado a la API institucional. El servidor valida tu sesión y autorización para cada operación. }
-    La persistencia de fotografías en servidor sigue pendiente; los adjuntos no se guardan desde este panel.
   </p>
   @if (canReport) {
     <a class="button" routerLink="/reporte">Registrar incidencia</a>

@@ -26,7 +26,7 @@ export class DocumentService {
     pdf.setFontSize(11);
     // Datos del reporte, seguidos de los espacios para firma y sello
     for (const text of [
-      'Comprobante de demostracion',
+      'Comprobante de registro',
       'Codigo: ' + report.code,
       'Fecha: ' + report.created,
       'Area solicitante: ' + (report.requesterArea || 'No aplica'),

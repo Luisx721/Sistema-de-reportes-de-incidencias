@@ -846,23 +846,11 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
         var passwordHash = PasswordHasher.Hash(input.Password);
 
         await using var db = await Open(ct);
-        int roleId;
-        await using (var rCmd = new NpgsqlCommand("SELECT id_rol FROM rol WHERE lower(r_nombre) = lower(@role)", db))
-        {
-            rCmd.Parameters.AddWithValue("role", input.Role.Trim());
-            var res = await rCmd.ExecuteScalarAsync(ct);
-            if (res is null) throw new ArgumentException($"El rol '{input.Role}' no existe.");
-            roleId = Convert.ToInt32(res);
-        }
+        // RF-22: valida existencia y estado activo del rol al gestionar cuentas
+        int roleId = await ResolveActiveRoleIdAsync(db, input.Role, ct);
 
-        int? areaId = null;
-        if (!string.IsNullOrWhiteSpace(input.Area))
-        {
-            await using var aCmd = new NpgsqlCommand("SELECT id_area FROM areas WHERE lower(a_nombre) = lower(@area)", db);
-            aCmd.Parameters.AddWithValue("area", input.Area.Trim());
-            var res = await aCmd.ExecuteScalarAsync(ct);
-            if (res is not null) areaId = Convert.ToInt32(res);
-        }
+        // RF-22: si se indica area, exige que exista en catalogo (vacio/nulo queda sin area)
+        int? areaId = await ResolveAreaIdAsync(db, input.Area, ct);
 
         int newId;
         await using (var ins = new NpgsqlCommand(
@@ -885,23 +873,11 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
     public async Task<AccountDto?> UpdateAccountAsync(int id, AccountInputDto input, CancellationToken ct)
     {
         await using var db = await Open(ct);
-        int roleId;
-        await using (var rCmd = new NpgsqlCommand("SELECT id_rol FROM rol WHERE lower(r_nombre) = lower(@role)", db))
-        {
-            rCmd.Parameters.AddWithValue("role", input.Role.Trim());
-            var res = await rCmd.ExecuteScalarAsync(ct);
-            if (res is null) throw new ArgumentException($"El rol '{input.Role}' no existe.");
-            roleId = Convert.ToInt32(res);
-        }
+        // RF-22: valida existencia y estado activo del rol al gestionar cuentas
+        int roleId = await ResolveActiveRoleIdAsync(db, input.Role, ct);
 
-        int? areaId = null;
-        if (!string.IsNullOrWhiteSpace(input.Area))
-        {
-            await using var aCmd = new NpgsqlCommand("SELECT id_area FROM areas WHERE lower(a_nombre) = lower(@area)", db);
-            aCmd.Parameters.AddWithValue("area", input.Area.Trim());
-            var res = await aCmd.ExecuteScalarAsync(ct);
-            if (res is not null) areaId = Convert.ToInt32(res);
-        }
+        // RF-22: si se indica area, exige que exista en catalogo (vacio/nulo queda sin area)
+        int? areaId = await ResolveAreaIdAsync(db, input.Area, ct);
 
         string? newHash = !string.IsNullOrEmpty(input.Password) ? PasswordHasher.Hash(input.Password) : null;
 
@@ -1240,5 +1216,36 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
         while (await rd.ReadAsync(ct))
             list.Add(new RoleOptionDto(rd.GetInt32(0), rd.GetString(1)));
         return list;
+    }
+
+    // RF-22: verifica que el rol exista y tenga r_activo = true antes de crear o editar una cuenta
+    private static async Task<int> ResolveActiveRoleIdAsync(NpgsqlConnection db, string roleName, CancellationToken ct)
+    {
+        var trimmed = roleName.Trim();
+        await using var cmd = new NpgsqlCommand(
+            "SELECT id_rol, r_activo FROM rol WHERE lower(r_nombre) = lower(@role)", db);
+        cmd.Parameters.AddWithValue("role", trimmed);
+        await using var rd = await cmd.ExecuteReaderAsync(ct);
+        if (!await rd.ReadAsync(ct))
+            throw new ArgumentException($"El rol '{roleName}' no existe.");
+        int roleId = rd.GetInt32(0);
+        bool active = rd.GetBoolean(1);
+        if (!active)
+            throw new ArgumentException("El rol está inactivo.");
+        return roleId;
+    }
+
+    // RF-22: resuelve el id de area por nombre (insensible a mayusculas) o lanza error si no existe
+    private static async Task<int?> ResolveAreaIdAsync(NpgsqlConnection db, string? areaName, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(areaName)) return null;
+        var trimmed = areaName.Trim();
+        await using var cmd = new NpgsqlCommand(
+            "SELECT id_area FROM areas WHERE lower(a_nombre) = lower(@area)", db);
+        cmd.Parameters.AddWithValue("area", trimmed);
+        var res = await cmd.ExecuteScalarAsync(ct);
+        if (res is null)
+            throw new ArgumentException("El área no existe.");
+        return Convert.ToInt32(res);
     }
 }

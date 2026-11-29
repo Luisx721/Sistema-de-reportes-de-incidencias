@@ -209,7 +209,7 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
         {
             modality = "Comunitario";
             reporterUserId = null;
-            requesterAreaId = catArea;
+            requesterAreaId = null; // comunitario: sin area solicitante (la UI muestra "Reporte comunitario")
         }   
 
         await using var tx = await db.BeginTransactionAsync(ct);
@@ -221,7 +221,7 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
         f.Parameters.Add("user", NpgsqlDbType.Integer).Value = (object?)reporterUserId ?? DBNull.Value;
         f.Parameters.AddWithValue("cat", cat);
         f.Parameters.AddWithValue("loc", loc);
-        f.Parameters.AddWithValue("area", requesterAreaId ?? catArea);
+        f.Parameters.Add("area", NpgsqlDbType.Integer).Value = (object?)requesterAreaId ?? DBNull.Value;
         f.Parameters.Add("nombre", NpgsqlDbType.Varchar).Value = (object?)reporterName ?? DBNull.Value;
         f.Parameters.Add("vinculo", NpgsqlDbType.Varchar).Value = (object?)reporterLink ?? DBNull.Value;
         f.Parameters.AddWithValue("desc", description);
@@ -703,6 +703,19 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
     // Estadísticas y Reportes (IReportStore)
     // ==========================================
 
+    private const string ListedCodes =
+        "SELECT v.i_codigo_seguimiento FROM VW_Listado_incidencias v WHERE " +
+        "((@role IN ('Mantenimiento','Desarrollo F\u00EDsico') AND v.area_responsable = @role) " +
+        "OR (@role IN ('Jefatura','Ordenanza') AND (v.area_solicitante = @area OR v.id_area_solicitante = (SELECT id_area FROM areas WHERE a_nombre = @area LIMIT 1))) " +
+        "OR @role IN ('Autoridad', 'Administrador')) " +
+        "AND (@query IS NULL OR v.i_codigo_seguimiento ILIKE '%'||@query||'%' OR v.i_descripcion ILIKE '%'||@query||'%') " +
+        "AND (@category IS NULL OR v.categoria = @category) " +
+        "AND (@location IS NULL OR v.edificio || ' - ' || v.ubicacion = @location) " +
+        "AND (@state IS NULL OR v.i_estado_actual = @state) " +
+        "AND (@urgency IS NULL OR v.i_urgencia = @urgency) " +
+        "AND (@from IS NULL OR v.i_fecha_creacion >= @from) " +
+        "AND (@to IS NULL OR v.i_fecha_creacion < @to)";
+
     public async Task<StatisticsDto> GetStatisticsAsync(IncidentFilterDto filter, SessionDto session, CancellationToken ct)
     {
         await using var db = await Open(ct);
@@ -718,6 +731,7 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
                  OR @role IN ('Autoridad', 'Administrador'))
                 AND (@from IS NULL OR i.i_fecha_creacion >= @from)
                 AND (@to IS NULL OR i.i_fecha_creacion < @to)
+              AND i.i_codigo_seguimiento IN (" + ListedCodes + @")
               GROUP BY i.i_estado_actual", db))
         {
             BindFilters(cmd, filter, session);
@@ -746,10 +760,12 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
                      ON i.id_categoria = c.id_categoria
                     AND (@from IS NULL OR i.i_fecha_creacion >= @from)
                     AND (@to IS NULL OR i.i_fecha_creacion < @to)
+                    AND i.i_codigo_seguimiento IN (" + ListedCodes + @")
                     AND (@role NOT IN ('Jefatura','Ordenanza')
                          OR i.id_area_solicitante = (SELECT id_area FROM areas WHERE a_nombre = @area LIMIT 1))
               WHERE (@role IN ('Autoridad', 'Administrador', 'Jefatura', 'Ordenanza')
                      OR ar.a_nombre = @role)
+              AND (@category IS NULL OR c.c_nombre = @category)
               GROUP BY c.id_categoria, c.c_nombre
               ORDER BY c.c_nombre", db))
         {
@@ -786,6 +802,7 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
                  OR @role IN ('Autoridad', 'Administrador'))
                 AND (@from IS NULL OR i.i_fecha_creacion >= @from)
                 AND (@to IS NULL OR i.i_fecha_creacion < @to)
+              AND i.i_codigo_seguimiento IN (" + ListedCodes + @")
               GROUP BY 1 ORDER BY 2 DESC LIMIT 10", db))
         {
             BindFilters(cmd, filter, session);

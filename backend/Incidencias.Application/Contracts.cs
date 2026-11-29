@@ -24,8 +24,7 @@ public sealed record IncidentDto(
     string? ReporterLink = null,
     bool IsDuplicate = false)
 {
-    /// <summary>Área solicitante del reporte (modalidad asistida). Solo sirve para evaluar <c>IncidentRules.CanEdit</c>; no se serializa al cliente.</summary>
-    [JsonIgnore]
+    /// <summary>Área solicitante del reporte (modalidad asistida). Se usa en <c>IncidentRules.CanEdit</c> y viaja solo en las respuestas internas (con sesion), nunca en el seguimiento publico.</summary>
     public string? RequesterArea { get; init; }
 }
 

@@ -195,6 +195,18 @@ Check(csvOutput.Contains("'=CMD|' /C calc'!A0"), "Fórmula peligrosa con = debe 
 Check(csvOutput.Contains("'@SUM(1+1)"), "Fórmula peligrosa con @ debe neutralizarse con comilla simple.");
 Check(csvOutput.Contains("\"Edificio B - Baño, piso 2\""), "Campo con coma debe escaparse entre comillas.");
 
+// RF-24: el CSV incluye AreaSolicitante y UltimaObservacion al final.
+var csvWithNote = new IncidentDto("INC2026003", "Electricidad", "Edificio A - Aula 102", "Descripcion", "En proceso",
+    DateTimeOffset.UtcNow, null, "Media", "Mantenimiento", 3,
+    [
+        new HistoryDto(DateTimeOffset.UtcNow.AddHours(-2), "Recibido", "Reporte recibido y registrado por el sistema."),
+        new HistoryDto(DateTimeOffset.UtcNow, "En proceso", "Tecnico asignado")
+    ],
+    Urgency: "Media") { RequesterArea = "Jefatura de Prueba" };
+var csvNoteOutput = IncidentCsvExporter.Build([csvWithNote]);
+Check(csvNoteOutput.StartsWith("Codigo,Categoria,Ubicacion,Estado,Urgencia,Prioridad,UnidadResponsable,FechaCreacion,FechaCierre,Referencia,AreaSolicitante,UltimaObservacion"), "El CSV debe tener 12 columnas, con AreaSolicitante y UltimaObservacion al final.");
+Check(csvNoteOutput.Contains(",Jefatura de Prueba,Tecnico asignado"), "El CSV debe traer el area solicitante y la ultima observacion del historial.");
+
 // ==========================================
 // 9. Pruebas de integración opcionales con DB
 // ==========================================

@@ -332,7 +332,7 @@ async Task<IResult> HandleExportCsv(HttpRequest request, IIncidentStore store, C
 
     var incidents = await store.ListAsync(filter, session, ct);
     var csv = IncidentCsvExporter.Build(incidents);
-    var bytes = Encoding.UTF8.GetBytes(csv);
+    var bytes = Encoding.UTF8.GetBytes("\uFEFF" + csv);
     return Results.File(bytes, "text/csv; charset=utf-8", "incidencias.csv");
 }
 

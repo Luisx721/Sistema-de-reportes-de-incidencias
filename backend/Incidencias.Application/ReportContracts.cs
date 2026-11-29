@@ -44,7 +44,7 @@ public static class IncidentCsvExporter
     public static string Build(IEnumerable<IncidentDto> incidents)
     {
         var builder = new StringBuilder();
-        builder.AppendLine("Codigo,Categoria,Ubicacion,Estado,Urgencia,Prioridad,UnidadResponsable,FechaCreacion,FechaCierre,Referencia");
+        builder.AppendLine("Codigo,Categoria,Ubicacion,Estado,Urgencia,Prioridad,UnidadResponsable,FechaCreacion,FechaCierre,Referencia,AreaSolicitante,UltimaObservacion");
         foreach (var incident in incidents)
         {
             builder.AppendLine(string.Join(',',
@@ -57,7 +57,9 @@ public static class IncidentCsvExporter
                 Escape(incident.ResponsibleUnit ?? string.Empty),
                 Escape(FormatDate(incident.Created)),
                 Escape(incident.Closed is { } closed ? FormatDate(closed) : string.Empty),
-                Escape(incident.Reference ?? string.Empty)));
+                Escape(incident.Reference ?? string.Empty),
+                Escape(incident.RequesterArea ?? string.Empty),
+                Escape(incident.History.LastOrDefault()?.Note ?? string.Empty)));
         }
         return builder.ToString();
     }

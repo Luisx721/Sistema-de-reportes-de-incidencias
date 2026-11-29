@@ -199,7 +199,7 @@ function renderTables() {
   $("#history-count").textContent = `${closedReports.length} expediente(s) en estado final`;
   $("#history-table-container").hidden = closedReports.length === 0;
   $("#history-empty-state").hidden = closedReports.length > 0;
-
+// Filas del historial (aquí solo se puede ver el expediente, no gestionar)
   $("#history-table-body").innerHTML = closedReports
     .map(
       (r) => `
@@ -223,17 +223,18 @@ function renderTables() {
 }
 
 // Cambio de pestañas
+// showClosed = true muestra el historial; false muestra las activas
 function switchTab(showClosed) {
   $("#tab-activas-btn").setAttribute("aria-selected", String(!showClosed));
   $("#tab-historial-btn").setAttribute("aria-selected", String(showClosed));
   $("#section-activas").hidden = showClosed;
   $("#section-historial").hidden = !showClosed;
 }
-
+// Cada botón de pestaña llama a switchTab según lo que quiera mostrar
 $("#tab-activas-btn")?.addEventListener("click", () => switchTab(false));
 $("#tab-historial-btn")?.addEventListener("click", () => switchTab(true));
 
-// Eventos de filtros
+// Cualquier cambio en la búsqueda o en los filtros vuelve a dibujar las tablas
 [
   "#order-search",
   "#order-filter-category",
@@ -244,7 +245,7 @@ $("#tab-historial-btn")?.addEventListener("click", () => switchTab(true));
   $(sel)?.addEventListener("input", renderTables);
   $(sel)?.addEventListener("change", renderTables);
 });
-
+// Botón "limpiar filtros": vacía todos los campos y recarga las tablas
 $("#btn-clear-order-filters")?.addEventListener("click", () => {
   $("#order-search").value = "";
   $("#order-filter-category").value = "";
@@ -267,19 +268,20 @@ document.addEventListener("click", (e) => {
     document.getElementById(closeBtn.dataset.closeModal)?.close();
     return;
   }
-
+// Si no fue un botón de acción, no hacemos nada
   const actionBtn = e.target.closest("[data-action]");
   if (!actionBtn) return;
-
+// Buscamos la incidencia por el código guardado en el botón
   const r = allReports.find((item) => item.code === actionBtn.dataset.code);
   if (!r) return;
 
   if (actionBtn.dataset.action === "manage") {
+    // Las incidencias finalizadas no se pueden editar
     if (FINAL_STATES.includes(r.state)) {
       showToast("Los estados Resuelto y Rechazado/Cerrado son finales y no admiten edición.");
       return;
     }
-
+ // Llenamos el modal con los datos de la incidencia
     $("#manage-order-id").value = r.code;
     $("#manage-order-code").textContent = r.code;
     $("#manage-order-current-status").innerHTML = badge(r.state);
@@ -288,27 +290,27 @@ document.addEventListener("click", (e) => {
     $("#manage-order-desc").textContent = r.description;
 
     $("#manage-order-priority").value = r.officialPriority || "Sin asignar";
-
+ // El selector de estado solo ofrece las transiciones permitidas desde el estado actual
     const allowed = VALID_TRANSITIONS[r.state] || [];
     $("#manage-order-next-status").innerHTML =
       `<option value="">Mantener estado actual (${esc(r.state)})</option>` +
       allowed.map((st) => `<option value="${esc(st)}">Cambiar a: ${esc(st)}</option>`).join("");
-
+ // Limpiamos observación y errores de una gestión anterior, y abrimos el modal
     $("#manage-order-observation").value = "";
     $("#observation-char-count").textContent = "0 / 10 caracteres mínimos";
     $("#manage-observation-error").textContent = "";
     $("#modal-manage-order").showModal();
   }
-
+//ACCIÓN: VER EXPEDIENTE 
   if (actionBtn.dataset.action === "detail") {
     activeDetailReport = r;
     releaseDetailPhotos();
     $("#detail-final-alert").hidden = !FINAL_STATES.includes(r.state);
-
+ // Datos del reportante (si no hay nombre, el reporte es anónimo)
     const reporterInfo = r.reporterName
       ? `${esc(r.reporterName)}${r.reporterLink ? ` (${esc(r.reporterLink)})` : ""}`
       : "Reporte anónimo (RF-04)";
-
+ // Historial cronológico: cada cambio con su estado, autor, fecha y nota
     const historyHtml = `
       <ul class="history-list">
         ${(r.history || [])
@@ -326,7 +328,7 @@ document.addEventListener("click", (e) => {
           .join("")}
       </ul>
     `;
-
+  // Armamos el contenido completo del expediente
     $("#detail-content").innerHTML = `
       <div><dt>Código único</dt><dd class="code-tag">${esc(r.code)}</dd></div>
       <div><dt>Fecha de registro</dt><dd>${esc(formatDate(r.created))}</dd></div>
@@ -340,13 +342,14 @@ document.addEventListener("click", (e) => {
       <div class="detail-full"><dt>Evidencia fotográfica adjunta (RF-03)</dt><dd id="detail-photos-slot">Sin fotografías adjuntas</dd></div>
       <div class="detail-full"><dt>Historial cronológico y trazabilidad (RF-18)</dt><dd>${historyHtml}</dd></div>
     `;
-
+// Si hay fotos, reemplazamos el texto "Sin fotografías" por enlaces a cada una
     if (r.photos?.length) {
       const slot = $("#detail-photos-slot");
       slot.innerHTML = '<div class="photo-strip"></div>';
       const strip = slot.querySelector(".photo-strip");
       r.photos.forEach((photo, idx) => {
         if (photo instanceof Blob) {
+            // Foto real (archivo): creamos una URL temporal y un enlace que la abre en otra pestaña
           const url = URL.createObjectURL(photo);
           photoURLs.push(url);
           const link = document.createElement("a");
@@ -357,6 +360,7 @@ document.addEventListener("click", (e) => {
           link.textContent = `📷 ${photo.name || `Fotografía ${idx + 1}`}`;
           strip.append(link);
         } else {
+           // Foto guardada solo como texto (nombre): mostramos una etiqueta sin enlace
           const tag = document.createElement("span");
           tag.className = "photo-placeholder";
           tag.textContent = `📷 ${String(photo)}`;
@@ -368,43 +372,45 @@ document.addEventListener("click", (e) => {
     $("#modal-order-detail").showModal();
   }
 });
-
+// Se ejecuta al enviar el formulario del modal "Gestionar"
 // Guardar cambios en IndexedDB mediante saveReport()
 $("#form-manage-order")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
+  e.preventDefault();// Evitamos que la página se recargue
   const code = $("#manage-order-id").value;
   const r = allReports.find((item) => item.code === code);
   if (!r || FINAL_STATES.includes(r.state)) return;
-
+ // Leemos lo que el usuario eligió en el formulario
   const newPriority = $("#manage-order-priority").value;
   const nextStatus = $("#manage-order-next-status").value;
   const observation = $("#manage-order-observation").value.trim();
 
   const errEl = $("#manage-observation-error");
   errEl.textContent = "";
-
+// Detectamos qué cambió: prioridad, estado, o ambos
   const currentPriority = r.officialPriority || "Sin asignar";
   const priorityChanged = newPriority !== currentPriority;
   const statusChanged = Boolean(nextStatus);
-
+ // Validación 1: tiene que haber al menos un cambio
   if (!priorityChanged && !statusChanged) {
     errEl.textContent = "Selecciona una nueva prioridad oficial o una transición de estado.";
     return;
   }
-
+// Validaciones para cambio de estado
   if (statusChanged) {
+     // Validación 2: la transición debe estar permitida (regla RN-02)
     const allowed = VALID_TRANSITIONS[r.state] || [];
     if (!allowed.includes(nextStatus)) {
       errEl.textContent = "Transición de estado no permitida según la regla RN-02.";
       return;
     }
+     // Validación 3: cambiar de estado exige una observación de mínimo 10 caracteres (RF-18)
     if (observation.length < 10) {
       errEl.textContent =
         "La observación técnica es obligatoria y debe tener al menos 10 caracteres (RF-18).";
       return;
     }
   }
-
+ // Aplicamos los cambios al objeto en memoria
   const nowISO = new Date().toISOString();
   r.history = r.history || [];
 
@@ -413,6 +419,7 @@ $("#form-manage-order")?.addEventListener("submit", async (e) => {
   }
 
   if (statusChanged) {
+    // Cambió el estado: lo actualizamos y dejamos constancia en el historial
     r.state = nextStatus;
     r.history.push({
       date: nowISO,
@@ -421,6 +428,7 @@ $("#form-manage-order")?.addEventListener("submit", async (e) => {
       author: CURRENT_USER,
     });
   } else if (observation.length >= 10) {
+     // Solo cambió la prioridad (con observación): se registra en el historial con el mismo estado
     r.history.push({
       date: nowISO,
       state: r.state,
@@ -428,7 +436,7 @@ $("#form-manage-order")?.addEventListener("submit", async (e) => {
       author: CURRENT_USER,
     });
   }
-
+ // Guardamos en la base local; si sale bien, cerramos el modal y refrescamos las tablas
   try {
     await saveReport(r);
     $("#modal-manage-order").close();
@@ -439,11 +447,13 @@ $("#form-manage-order")?.addEventListener("submit", async (e) => {
         : `Prioridad oficial de ${r.code} actualizada a "${newPriority}".`,
     );
   } catch {
+     // Si falla el guardado, mostramos el error dentro del modal
     errEl.textContent = "No se pudo guardar el cambio en el almacenamiento local del navegador.";
   }
 });
 
 // Comprobante imprimible PDF tamaño carta
+// Abre una ventana nueva con el comprobante de la incidencia y lanza la impresión
 $("#btn-print-receipt")?.addEventListener("click", () => {
   if (!activeDetailReport) return;
   const r = activeDetailReport;
@@ -453,7 +463,7 @@ $("#btn-print-receipt")?.addEventListener("click", () => {
     showToast("Habilita las ventanas emergentes para imprimir el comprobante.");
     return;
   }
-
+ // Escribimos el documento completo: estilos, tabla de datos y cuadros de firma/sello
   win.document.write(`
     <!doctype html>
     <html lang="es">
@@ -504,19 +514,22 @@ $("#btn-print-receipt")?.addEventListener("click", () => {
     </body>
     </html>
   `);
-  win.document.close();
+  win.document.close();// Indica que terminamos de escribir para que el navegador cargue el contenido
 });
-
+// Al salir de la página liberamos las URLs temporales de las fotos
 window.addEventListener("pagehide", releaseDetailPhotos);
 
 // Inicialización
+// Se ejecuta al cargar la página: llena los filtros, prepara la base local,
+// carga las incidencias y dibuja las tablas.
 async function init() {
   populateCatalogFilters();
   try {
-    await seed();
+    await seed();// Carga datos de ejemplo si la base está vacía
     allReports = await getReports();
     renderTables();
   } catch {
+    // Si algo falla con la base local, avisamos en pantalla
     $("#orders-count").textContent = "Error al cargar los datos locales.";
     showToast("No se pudo acceder a la base de datos local del navegador.");
   }

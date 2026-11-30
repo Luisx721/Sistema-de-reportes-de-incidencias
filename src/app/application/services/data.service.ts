@@ -35,21 +35,31 @@ export class DataService {
 
   // Ubicaciones del campus con sus coordenadas (x, y para el mapa; lat, lng para GPS)
   private readonly originalLocations: CampusLocation[] = [
-    { id: 'biblioteca', name: 'Biblioteca', x: 24, y: 27, lat: 13.44115, lng: -88.15905 },
-    { id: 'aulas', name: 'Edificio de aulas', x: 68, y: 24, lat: 13.4411, lng: -88.1576 },
+    { id: 'biblioteca', name: 'Biblioteca', x: 24, y: 27, lat: 13.44040, lng: -88.15837 },
+    { id: 'aulas', name: 'Edificio de aulas', x: 68, y: 24, lat: 13.43958, lng: -88.15746 },
     { id: 'laboratorios', name: 'Laboratorios', x: 26, y: 52, lat: 13.4401, lng: -88.1591 },
-    { id: 'administracion', name: 'Administración', x: 73, y: 62, lat: 13.44005, lng: -88.1575 },
+    { id: 'administracion', name: 'Administración', x: 73, y: 62, lat: 13.43924, lng: -88.15808 },
     { id: 'zonas-comunes', name: 'Áreas comunes', x: 43, y: 79, lat: 13.4396, lng: -88.15835 },
   ];
 
   private resolveCoordsForLocation(locationText: string): { lat: number; lng: number } {
     const buildingName = locationText.split(' - ')[0]?.trim().toLowerCase() ?? '';
+    const campusBuildings = [
+      { name: 'edificio de aulas', lat: 13.43964, lng: -88.15746 },
+      { name: 'biblioteca', lat: 13.44040, lng: -88.15837 },
+      { name: 'edificio administrativo', lat: 13.43924, lng: -88.15808 },
+      { name: 'laboratorios', lat: 13.43935, lng: -88.15870 },
+      { name: 'auditorio', lat: 13.43951, lng: -88.15746 },
+      { name: 'cafetería', lat: 13.44009, lng: -88.15774 },
+    ];
+    const mapped = campusBuildings.find((place) => buildingName === place.name);
+    if (mapped) return { lat: mapped.lat, lng: mapped.lng };
     const match = this.originalLocations.find(
       (loc) =>
         loc.name.toLowerCase() === buildingName ||
         locationText.toLowerCase().startsWith(loc.name.toLowerCase())
     );
-    // Respaldo central del campus (nunca 0, 0)
+    // Ubicaciones sin correspondencia confirmada quedan juntas hasta revisar el catálogo.
     return match ? { lat: match.lat, lng: match.lng } : { lat: 13.44045, lng: -88.15835 };
   }
 

@@ -265,7 +265,8 @@ public sealed class PostgresIncidentStore : IIncidentStore, IAccountStore, ICata
               JOIN categorias c ON c.id_categoria = i.id_categoria
               JOIN ubicaciones ub ON ub.id_ubicacion = i.id_ubicacion
               JOIN edificios e ON e.id_edificio = ub.id_edificio
-              WHERE (@category IS NULL OR c.c_nombre = @category)
+              WHERE ub.ub_activo AND e.e_activo
+                AND (@category IS NULL OR c.c_nombre = @category)
                 AND (@state IS NULL OR i.i_estado_actual = @state)
               ORDER BY i.i_fecha_creacion DESC, i.id_incidencia DESC
               LIMIT 100", db);

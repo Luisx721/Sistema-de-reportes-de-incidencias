@@ -51,14 +51,14 @@ export class ReporteComponent implements OnDestroy, OnInit {
   async ngOnInit(): Promise<void> {
     if (this.dataService.demoMode) return;
     try { await this.dataService.loadCatalogs(); }
-    catch { this.catalogsError = 'No se pudieron cargar las categorías y ubicaciones de la API. Reintenta para volver a consultar.'; }
+    catch { this.catalogsError = 'No se pudieron cargar las categorías y ubicaciones. Inténtalo de nuevo.'; }
     finally { this.catalogsLoading = false; this.changeDetector.markForCheck(); }
   }
 
   async retryCatalogs(): Promise<void> {
     this.catalogsLoading = true; this.catalogsError = ''; this.changeDetector.markForCheck();
     try { await this.dataService.loadCatalogs(); }
-    catch { this.catalogsError = 'No se pudieron cargar las categorías y ubicaciones de la API. Reintenta para volver a consultar.'; }
+    catch { this.catalogsError = 'No se pudieron cargar las categorías y ubicaciones. Inténtalo de nuevo.'; }
     finally { this.catalogsLoading = false; this.changeDetector.markForCheck(); }
   }
 
@@ -269,11 +269,11 @@ export class ReporteComponent implements OnDestroy, OnInit {
         }
         const status = err?.status;
         this.formGeneralError = status === 400
-          ? 'La API rechazó algunos datos del reporte (400). Revísalos e intenta de nuevo.'
+          ? 'Revisa los datos del reporte e intenta de nuevo.'
           : status === 409
             ? 'El reporte entró en conflicto con un registro existente (409). Intenta de nuevo.'
             : status === 0
-              ? 'No se pudo conectar con la API. Tus datos siguen en el formulario.'
+              ? 'No se pudo enviar el reporte. Tus datos siguen en el formulario.'
               : 'No se pudo guardar el reporte. Tus datos siguen en el formulario.';
       } finally {
         this.isSubmitting = false;

@@ -40,7 +40,7 @@ export class AyudaComponent implements OnInit {
     try {
       await this.dataService.loadCatalogs();
     } catch {
-      this.error = 'No se pudieron cargar las categorías activas desde la API.';
+      this.error = 'No se pudieron cargar las categorías activas. Inténtalo de nuevo.';
     } finally {
       this.loading = false;
       this.changeDetector.markForCheck();

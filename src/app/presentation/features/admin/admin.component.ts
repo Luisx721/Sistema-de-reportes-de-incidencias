@@ -50,7 +50,7 @@ export class AdminComponent implements OnInit {
     try {
       await this.adminService.loadAll();
     } catch {
-      this.toastService.show('No se pudieron cargar los datos administrativos desde la API.');
+      this.toastService.show('No se pudieron cargar los datos administrativos. Inténtalo de nuevo.');
     } finally {
       this.changeDetector.markForCheck();
     }

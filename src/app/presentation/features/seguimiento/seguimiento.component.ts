@@ -87,7 +87,7 @@ export class SeguimientoComponent implements OnInit, OnDestroy {
           : err?.status === 403
             ? 'No tienes autorización para consultar este reporte (403).'
             : err?.status === 0
-              ? 'No se pudo conectar con la API. Comprueba que esté disponible.'
+              ? 'No se pudo consultar el seguimiento. Inténtalo de nuevo.'
               : 'No se pudo completar la consulta.';
       } finally {
         this.loading = false;

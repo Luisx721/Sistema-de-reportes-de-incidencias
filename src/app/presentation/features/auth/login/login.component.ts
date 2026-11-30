@@ -56,7 +56,7 @@ export class LoginComponent {
           : error?.status === 401
             ? 'Usuario o contraseña incorrectos (401).'
             : error?.status === 0
-              ? 'No se pudo conectar con la API de sesiones.'
+              ? 'No se pudo iniciar sesión. Comprueba tu conexión e inténtalo de nuevo.'
               : 'No se pudo abrir la sesión.';
       }
     } finally {

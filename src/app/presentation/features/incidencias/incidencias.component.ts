@@ -239,8 +239,8 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
       const customIcon = L.divIcon({
         className: 'osm-marker-wrapper',
         html: button,
-        iconSize: [110, 60],
-        iconAnchor: [55, 18],
+        iconSize: [43, 43],
+        iconAnchor: [21.5, 21.5],
       });
 
       const marker = L.marker([loc.lat, loc.lng], {

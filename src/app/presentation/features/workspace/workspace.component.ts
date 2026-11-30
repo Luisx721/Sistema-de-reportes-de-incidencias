@@ -204,7 +204,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
                 ? 'Tu perfil no tiene autorización para ver esta bandeja (403).'
                 : this.data.demoMode
                   ? 'No se pudo cargar el almacenamiento local. Reintenta actualizar.'
-                  : 'No se pudo cargar la bandeja desde la API.';
+                  : 'No se pudo cargar la bandeja. Inténtalo de nuevo.';
       } finally {
         if (requestId === this.requestId) this.loading = false;
       }
@@ -362,7 +362,7 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
       link.click();
       URL.revokeObjectURL(url);
     } catch {
-      this.message = 'No se pudo descargar el archivo CSV desde la API.';
+      this.message = 'No se pudo descargar el archivo CSV. Inténtalo de nuevo.';
       this.changeDetector.markForCheck();
     }
   }

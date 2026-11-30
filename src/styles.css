@@ -1304,7 +1304,11 @@ legend small {
 }
 .osm-marker-wrapper .map-marker {
   position: relative;
-  transform: translate(-50%, -18px);
+  transform: none;
+  box-sizing: border-box;
+  width: 43px;
+  height: 43px;
+  max-width: none;
   cursor: pointer;
   user-select: none;
   font-family: inherit;
@@ -1314,7 +1318,17 @@ legend small {
   box-shadow: 0 4px 10px rgba(178, 8, 19, 0.3);
 }
 .osm-marker-wrapper .map-marker span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
   white-space: nowrap;
+  visibility: hidden;
+}
+.osm-marker-wrapper .map-marker:hover span,
+.osm-marker-wrapper .map-marker:focus-visible span,
+.osm-marker-wrapper .map-marker.is-selected span {
+  visibility: visible;
 }
 
 /* Detalle de la ubicaciÃ³n seleccionada */

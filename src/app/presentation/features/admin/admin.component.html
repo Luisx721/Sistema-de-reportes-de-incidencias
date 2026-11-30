@@ -2,10 +2,7 @@
   <header class="page-heading">
     <p class="eyebrow">PANEL DE CONTROL</p>
     <h1>Administración del campus</h1>
-    <p>
-      Gestión centralizada de cuentas de usuario, catálogos del sistema y respaldo de datos de
-      infraestructura.
-    </p>
+   <p>Gestión de cuentas de usuario y catálogos del campus.</p>
   </header>
 
   <!-- Selector de secciones principales -->
@@ -40,6 +37,7 @@
       type="button"
       role="tab"
       id="tab-respaldo-btn"
+      *ngIf="demoMode"
       [attr.aria-selected]="activeTab === 'respaldo'"
       [attr.aria-pressed]="activeTab === 'respaldo'"
       class="tab-trigger"

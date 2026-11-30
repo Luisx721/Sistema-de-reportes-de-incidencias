@@ -34,6 +34,22 @@ export class AdminService {
       role: 'Jefatura', 
       area: 'Servicios Generales', 
       active: true },
+          {
+      id: 3, name: 'Rosa Melgar', username: 'rosa.melgar',
+      role: 'Ordenanza', area: 'Limpieza y Aseo', active: true,
+    },
+    {
+      id: 4, name: 'Mauricio Fuentes', username: 'mauricio.fuentes',
+      role: 'Mantenimiento', area: 'Mantenimiento', active: true,
+    },
+    {
+      id: 5, name: 'Elena Castillo', username: 'elena.castillo',
+      role: 'Desarrollo Físico', area: 'Desarrollo Físico', active: true,
+    },
+    {
+      id: 6, name: 'Walter Orellana', username: 'walter.orellana',
+      role: 'Autoridad', area: 'Dirección', active: true,
+    },
   ];
 
   private readonly initialCategories: AdminCatalogItem[] = [

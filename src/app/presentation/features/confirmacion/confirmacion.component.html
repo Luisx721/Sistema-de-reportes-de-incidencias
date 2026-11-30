@@ -50,7 +50,7 @@
         </div>
         <div>
           <dt>Fotografías</dt>
-          <dd>{{ report.photos ? report.photos.length : 0 }} adjunta(s)</dd>
+       <dd>{{ dataService.textoFotosConfirmacion(report) }}</dd>
         </div>
       </dl>
       <p class="report-description">{{ report.description }}</p>

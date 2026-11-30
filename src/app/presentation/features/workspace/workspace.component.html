@@ -95,7 +95,10 @@
             </h3>
             @for (group of breakdown($any(field)); track group.name) {
               <p>
-                {{ group.name }} <strong>{{ group.count }}</strong>
+               {{ group.name }}
+               <strong>
+               {{ group.count }} · {{ (100 * group.count / filtered.length).toFixed(1) }} %
+               </strong>
               </p>
             }
           </section>

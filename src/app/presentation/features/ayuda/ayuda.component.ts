@@ -29,9 +29,9 @@ export class AyudaComponent implements OnInit {
       this.adminService.categories().map((c) => [c.name.toLowerCase(), c.areaName])
     );
     return this.dataService.categories.map((name) => ({
-      name,
-      areaName: adminByName.get(name.toLowerCase()),
-    }));
+  name,
+  areaName: this.dataService.unidadDeCategoria(name),
+}));
   }
 
   async ngOnInit(): Promise<void> {

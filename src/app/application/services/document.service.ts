@@ -28,7 +28,11 @@ export class DocumentService {
     for (const text of [
       'Comprobante de registro',
       'Codigo: ' + report.code,
-      'Fecha: ' + report.created,
+      'Fecha: ' + new Intl.DateTimeFormat('es-SV', {
+       dateStyle: 'short',
+       timeStyle: 'short',
+       timeZone: 'America/El_Salvador',
+      }).format(new Date(report.created)),
       'Area solicitante: ' + (report.requesterArea || 'No aplica'),
       'Ubicacion: ' + report.location,
       'Categoria: ' + report.category,

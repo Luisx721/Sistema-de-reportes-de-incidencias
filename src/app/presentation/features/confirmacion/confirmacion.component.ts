@@ -37,8 +37,15 @@ export class ConfirmacionComponent implements OnInit {
 
       try {
         await this.dataService.seed();
-        const r = await this.dataService.getReport(code);
-        this.report = r || null;
+       const r = await this.dataService.getReport(code);
+       this.report = r
+       ? {
+       ...r,
+       description:
+        r.description || this.dataService.descripcionDelComprobante(r.code) || '',
+      requesterArea: r.requesterArea || this.dataService.areaDelComprobante(r.code),
+      }
+        : null;
       } catch {
         this.report = null;
       } finally {

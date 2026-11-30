@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminCatalogItem, AdminService } from '../../../application/services/admin.service';
 import { ToastService } from '../../../application/services/toast.service';
 import { Account } from '../../../domain/models/incident.model';
-
+import { API_CONFIG } from '../../../infrastructure/api-config';
 //RF-22, RF-23: Panel administrativo para gestión de cuentas/perfiles, 
 //mantenimiento de catálogos operativos y respaldo/restauración de datos
 @Component({
@@ -16,7 +16,7 @@ import { Account } from '../../../domain/models/incident.model';
 })
 export class AdminComponent implements OnInit {
   private changeDetector = inject(ChangeDetectorRef);
-
+  readonly demoMode = inject(API_CONFIG).demoMode;
   backup = inject(BackupService);
   backupBusy = false;
   backupStatus = '';

@@ -77,6 +77,7 @@ export interface SessionDto {
 
 export interface IncidentCatalogsDto {
   categories: string[];
+  categoryUnits?: { category: string; responsibleUnit: string }[];
   locations: string[];
   urgencies?: string[];
 }

@@ -156,6 +156,7 @@ export class AuthService {
   }
    // Cierra la sesion (en modo API tambien avisa al servidor)
   async endSession(): Promise<void> {
+    sessionStorage.removeItem('ues-ultimo-comprobante');
     if (!this.config.demoMode && sessionStorage.getItem('ues-api-token')) {
       try { await this.api.endSession(); } catch { /* Se limpia el token aunque ya haya expirado. */ }
       sessionStorage.removeItem('ues-api-token');

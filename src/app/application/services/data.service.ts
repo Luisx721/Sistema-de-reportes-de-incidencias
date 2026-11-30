@@ -16,6 +16,53 @@ import { IncidentCatalogsDto } from '../../infrastructure/api-mappers';
 })
 export class DataService {
   // Catálogos descargados de la API (solo se usan fuera del modo demo)
+private get ultimoComprobante(): {
+  codigo: string;
+  descripcion: string;
+  areaSolicitante?: string;
+   cantidadFotos?: number;
+} | null {
+  try {
+    const guardado = sessionStorage.getItem('ues-ultimo-comprobante');
+    return guardado ? JSON.parse(guardado) : null;
+  } catch {
+    return null;
+  }
+}
+
+private set ultimoComprobante(valor: {
+  codigo: string;
+  descripcion: string;
+  areaSolicitante?: string;
+  cantidadFotos?: number;
+} | null) {
+  if (valor === null) {
+    sessionStorage.removeItem('ues-ultimo-comprobante');
+  } else {
+    sessionStorage.setItem('ues-ultimo-comprobante', JSON.stringify(valor));
+  }
+}
+descripcionDelComprobante(codigo: string): string | undefined {
+  return this.ultimoComprobante?.codigo === codigo
+    ? this.ultimoComprobante.descripcion
+    : undefined;
+}
+areaDelComprobante(codigo: string): string | undefined {
+  return this.ultimoComprobante?.codigo === codigo
+    ? this.ultimoComprobante.areaSolicitante
+    : undefined;
+}
+textoFotosConfirmacion(report: IncidentReport): string {
+  const comprobante = this.ultimoComprobante;
+  const cantidad = this.demoMode
+    ? report.photos.length
+    : comprobante?.codigo === report.code
+      ? comprobante.cantidadFotos
+      : undefined;
+
+  if (cantidad === undefined) return 'Cantidad no disponible';
+  return cantidad === 1 ? '1 adjunta' : `${cantidad} adjuntas`;
+}
   private apiCatalogs: IncidentCatalogsDto | null = null;
   private repository = inject(IncidentRepository);
   private admin = inject(AdminService);
@@ -61,7 +108,11 @@ export class DataService {
       .filter((c) => c.active)
       .map((c) => c.name);
   }
-
+  unidadDeCategoria(nombre: string): string | undefined {
+  return this.apiCatalogs?.categoryUnits
+    ?.find((item) => item.category === nombre)
+    ?.responsibleUnit;
+}
   get urgencies(): string[] {
     if (!this.config.demoMode) return this.apiCatalogs?.urgencies ?? ['Baja', 'Media', 'Alta'];
     return ['Baja', 'Media', 'Alta'];
@@ -114,6 +165,7 @@ export class DataService {
     const catalogs = await this.api.getCatalogs();
     this.apiCatalogs = {
       categories: [...catalogs.categories],
+      categoryUnits: catalogs.categoryUnits ?? [],
       locations: [...catalogs.locations],
       urgencies: catalogs.urgencies ? [...catalogs.urgencies] : ['Baja', 'Media', 'Alta'],
     };
@@ -234,11 +286,14 @@ export class DataService {
 
       
   const created = await this.api.createIncident(toCreateIncident(report, localLocation.name));
-
-  // Marca el reporte como duplicado para avisar al usuario después
-    if (created.isDuplicate) {
-  sessionStorage.setItem(`ues-dup-${created.code}`, '1');
-}
+this.ultimoComprobante = created.isDuplicate
+  ? null
+  : {
+      codigo: created.code,
+      descripcion: report.description.trim(),
+      areaSolicitante: report.requesterArea?.trim() || undefined,
+      cantidadFotos: 0,
+    };
 
 // Subir fotografías adjuntas si existen (máx. 3)
 if (report.photos && report.photos.length > 0) {
@@ -288,7 +343,14 @@ return created.code;
         failedNames.push(photo instanceof File ? photo.name : 'fotografía');
       }
     }
-    return failedNames;
+    const comprobante = this.ultimoComprobante;
+if (comprobante?.codigo === code) {
+  const subidas = photos.length - failedNames.length;
+  this.ultimoComprobante = {
+    ...comprobante,
+    cantidadFotos: (comprobante.cantidadFotos ?? 0) + subidas,
+  };
+} return failedNames;
   }
 
   //RF-17, RF-18, RF-19: Actualiza estado y prioridad oficial exigiendo observación técnica ≥ 10 caracteres 

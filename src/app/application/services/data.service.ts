@@ -62,6 +62,9 @@ export class DataService {
       { name: 'plaza central', lat: 13.44018, lng: -88.15841 },
       { name: 'edificio 1 de medicina', lat: 13.43940, lng: -88.15946 },
       { name: 'edificio 2 de medicina', lat: 13.43940, lng: -88.15993 },
+      { name: 'departamento de economía', lat: 13.44086, lng: -88.15889 },
+      { name: 'aulas de economía', lat: 13.44097, lng: -88.15841 },
+      { name: 'departamento administrativo académico', lat: 13.43918, lng: -88.15755 },
     ];
     const mapped = campusBuildings.find((place) => buildingName === place.name);
     if (mapped) return { lat: mapped.lat, lng: mapped.lng };

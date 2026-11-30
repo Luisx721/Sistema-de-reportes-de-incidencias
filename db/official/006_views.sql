@@ -2,6 +2,9 @@
 -- Uso interno: VW_Listado_incidencias incluye identidad del reportante.
 -- El seguimiento público no debe consultar esta vista sin ocultar/filtrar esos campos.
 
+ALTER TABLE incidencias
+    ADD COLUMN IF NOT EXISTS i_referencia VARCHAR(200);
+
 CREATE OR REPLACE VIEW VW_Listado_incidencias AS
 SELECT
     i.id_incidencia,
@@ -29,7 +32,8 @@ SELECT
     us.u_nombre AS usuario_registro,
     i.i_reportante_nombre,
     i.i_reportante_vinculo,
-    COALESCE(v.version, 1) AS version
+    COALESCE(v.version, 1) AS version,
+    i.i_referencia
 FROM incidencias i
 JOIN categorias c ON c.id_categoria = i.id_categoria
 JOIN areas ar ON ar.id_area = c.id_area

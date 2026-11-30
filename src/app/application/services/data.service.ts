@@ -44,13 +44,24 @@ export class DataService {
 
   private resolveCoordsForLocation(locationText: string): { lat: number; lng: number } {
     const buildingName = locationText.split(' - ')[0]?.trim().toLowerCase() ?? '';
+    // Los puntos del pabellón corresponden a lugares distintos dentro del mismo edificio.
+    const campusLocations = [
+      { name: 'edificio de aulas - pasillo principal', lat: 13.43984, lng: -88.15755 },
+      { name: 'edificio de aulas - aula 1', lat: 13.43943, lng: -88.15754 },
+    ];
+    const exactLocation = campusLocations.find((place) => locationText.toLowerCase() === place.name);
+    if (exactLocation) return { lat: exactLocation.lat, lng: exactLocation.lng };
+
     const campusBuildings = [
-      { name: 'edificio de aulas', lat: 13.43964, lng: -88.15746 },
+      { name: 'edificio de aulas', lat: 13.43958, lng: -88.15746 },
       { name: 'biblioteca', lat: 13.44040, lng: -88.15837 },
       { name: 'edificio administrativo', lat: 13.43924, lng: -88.15808 },
       { name: 'laboratorios', lat: 13.43935, lng: -88.15870 },
-      { name: 'auditorio', lat: 13.43951, lng: -88.15746 },
+      { name: 'auditorio', lat: 13.43964, lng: -88.15747 },
       { name: 'cafetería', lat: 13.44009, lng: -88.15774 },
+      { name: 'plaza central', lat: 13.44018, lng: -88.15841 },
+      { name: 'edificio 1 de medicina', lat: 13.43940, lng: -88.15946 },
+      { name: 'edificio 2 de medicina', lat: 13.43940, lng: -88.15993 },
     ];
     const mapped = campusBuildings.find((place) => buildingName === place.name);
     if (mapped) return { lat: mapped.lat, lng: mapped.lng };

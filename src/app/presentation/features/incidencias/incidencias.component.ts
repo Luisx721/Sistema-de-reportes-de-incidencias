@@ -182,7 +182,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     const campusCenter: L.LatLngExpression = [13.4404, -88.1583];
     this.osmMap = L.map(el, {
       center: campusCenter,
-      zoom: 17,
+      zoom: el.clientWidth < 500 ? 17 : 18,
       minZoom: 15,
       maxZoom: 19,
       scrollWheelZoom: true,
